@@ -1,5 +1,5 @@
 <script setup>
-import { ArrowRight, Menu, ShoppingBag, X } from 'lucide-vue-next'
+import { ArrowRight, ChevronDown, Menu, ShoppingBag, X } from 'lucide-vue-next'
 import { amountUntilFreeShipping } from '~/lib/shipping'
 
 const cart = useCartStore()
@@ -12,8 +12,18 @@ const navigation = [
   { label: 'Boucles d’oreilles', to: '/collections/boucles' },
   { label: 'Bracelets', to: '/collections/bracelets' },
   { label: 'Bagues', to: '/collections/bagues' },
-  { label: 'La Maison', to: '/la-maison' }
+  { label: 'Parures', to: '/collections/parures' }
 ]
+const { data: collections } = await useJewelryCollections()
+const collectionsOpen = ref(false)
+const collectionsButton = ref(null)
+function closeCollections(event) {
+  if (!collectionsOpen.value) return
+  event.stopPropagation()
+  collectionsOpen.value = false
+  collectionsButton.value?.focus()
+}
+watch(menuOpen, () => { collectionsOpen.value = false })
 const money = value => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(value)
 const freeShippingRemaining = computed(() => amountUntilFreeShipping(cart.total))
 const openCart = () => {
@@ -23,6 +33,7 @@ const openCart = () => {
 const closeCart = () => cartDialog.value?.close()
 watch(() => route.fullPath, () => {
   menuOpen.value = false
+  collectionsOpen.value = false
   closeCart()
 })
 </script>
@@ -59,22 +70,30 @@ watch(() => route.fullPath, () => {
               cart.itemCount }}</span></ClientOnly>
       </button>
     </div>
-    <nav aria-label="Navigation principale"
-      class="hidden justify-center gap-9 border-t border-[#e9ddd3]/60 px-6 md:flex">
-      <NuxtLink v-for="item in navigation" :key="item.to" :to="item.to"
-        class="border-b-2 border-transparent py-3.5 text-xs tracking-wide transition hover:border-[#b58132] hover:text-[#986c35]"
-        active-class="!border-[#b58132] text-[#986c35]">{{ item.label }}</NuxtLink>
-    </nav>
-    <nav v-if="menuOpen" id="mobile-navigation" aria-label="Navigation mobile"
-      class="max-h-[70dvh] overflow-y-auto border-t border-[#e9ddd3] px-6 pb-6 pt-2 md:hidden"
+    <nav id="mobile-navigation" aria-label="Navigation principale"
+      :class="menuOpen ? 'block' : 'hidden'"
+      class="max-h-[70dvh] overflow-y-auto border-t border-[#e9ddd3] px-6 pb-6 md:flex md:max-h-none md:items-center md:justify-center md:gap-6 md:overflow-visible md:pb-0 lg:gap-9"
       @keydown.esc="menuOpen = false">
-      <NuxtLink v-for="item in navigation" :key="item.to" :to="item.to"
-        class="flex items-center justify-between border-b border-[#e9ddd3] py-4 font-serif text-xl"
-        @click="menuOpen = false">{{ item.label }}
-        <ArrowRight class="h-4 w-4 text-[#9b712d]" />
+      <NuxtLink v-for="item in navigation" :key="item.to" :to="item.to" class="menu-link" @click="menuOpen = false">
+        {{ item.label }} <ArrowRight class="h-4 w-4 text-[#9b712d] md:hidden" />
       </NuxtLink>
-      <NuxtLink to="/livraison" class="mt-5 block py-2 text-sm text-[#776b64]">Livraison & questions fréquentes
+      <div v-if="collections?.length" class="relative" @keydown.esc="closeCollections"
+        @focusout="event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) collectionsOpen = false }">
+        <button ref="collectionsButton" type="button" class="menu-link w-full gap-2"
+          aria-controls="collection-links" :aria-expanded="collectionsOpen" @click="collectionsOpen = !collectionsOpen">
+          Collections <ChevronDown class="h-4 w-4" :class="{ 'rotate-180': collectionsOpen }" />
+        </button>
+        <ul v-show="collectionsOpen" id="collection-links" class="bg-[#f5ede5] md:absolute md:right-0 md:z-10 md:min-w-56 md:shadow-md">
+          <li v-for="collection in collections" :key="collection.slug">
+            <a :href="`/collections/selection/${encodeURIComponent(collection.slug)}`"
+              class="block px-5 py-3 font-serif hover:underline">{{ collection.name }}</a>
+          </li>
+        </ul>
+      </div>
+      <NuxtLink to="/la-maison" class="menu-link" @click="menuOpen = false">
+        La Maison <ArrowRight class="h-4 w-4 text-[#9b712d] md:hidden" />
       </NuxtLink>
+      <NuxtLink to="/livraison" class="mt-5 block py-2 text-sm text-[#776b64] md:hidden" @click="menuOpen = false">Livraison & questions fréquentes</NuxtLink>
     </nav>
   </header>
   <Teleport to="body">
@@ -138,3 +157,12 @@ watch(() => route.fullPath, () => {
     </dialog>
   </Teleport>
 </template>
+
+<style scoped>
+.menu-link {
+  @apply flex items-center justify-between border-b border-[#e9ddd3] py-4 font-serif text-xl md:border-transparent md:py-3.5 md:font-sans md:text-xs md:tracking-wide;
+}
+.menu-link:hover, .menu-link.router-link-active {
+  @apply text-[#986c35] md:border-[#b58132];
+}
+</style>

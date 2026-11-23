@@ -1,3 +1,4 @@
+import { COLLECTION_SLUGS } from '~/lib/seo'
 import { fetchAllStrapiPages } from '~/lib/strapi-pagination'
 
 export default defineSitemapEventHandler(async () => {
@@ -5,8 +6,7 @@ export default defineSitemapEventHandler(async () => {
   const strapiUrl = String(config.public.strapiUrl || '').replace(/\/$/, '')
   const mediaPublicUrl = String(config.public.mediaPublicUrl || '').replace(/\/$/, '')
   const oldR2PublicOrigin = 'https://pub-559ed8ce04b047dd87b8709734cbe613.r2.dev'
-  const collections = ['tous-les-bijoux', 'colliers', 'boucles', 'bracelets', 'bagues']
-  const urls = collections.map(slug => ({
+  const urls = COLLECTION_SLUGS.map(slug => ({
     loc: `/collections/${slug}`,
     changefreq: 'daily',
     priority: slug === 'tous-les-bijoux' ? 0.9 : 0.8
@@ -42,6 +42,15 @@ export default defineSitemapEventHandler(async () => {
     }
   } catch {
     // The file-based pages remain in the sitemap even if Strapi is unreachable.
+  }
+
+  try {
+    const themes = await fetchAllStrapiPages(({ page, pageSize }) =>
+      $fetch(`${strapiUrl}/api/jewelry-collections`, { query: { 'pagination[page]': page, 'pagination[pageSize]': pageSize } })
+    )
+    for (const theme of themes) urls.push({ loc: `/collections/selection/${theme.slug}`, changefreq: 'weekly' })
+  } catch {
+    // Les catégories et les produits restent disponibles pendant une indisponibilité des collections.
   }
 
   return urls

@@ -4,7 +4,7 @@ useSeoMeta({
   title: 'Bijoux fantaisie à porter au quotidien',
   description: 'Colliers, bracelets, bagues et boucles d’oreilles Maison JLA. Des bijoux fantaisie à choisir pour soi ou à offrir, livrés en France métropolitaine.',
   ogTitle: 'Bijoux fantaisie à porter au quotidien',
-  ogDescription: 'Colliers, bracelets, bagues et boucles d’oreilles Maison JLA. Des bijoux fantaisie à choisir pour soi ou à offrir.'
+  ogDescription: 'Colliers, bracelets, bagues, boucles d’oreilles et parures Maison JLA. Des bijoux fantaisie à choisir pour soi ou à offrir.'
 })
 const { listProducts } = useStoreProducts()
 const { data: products, pending, error } = await useAsyncData('product-catalog', listProducts)
@@ -65,7 +65,8 @@ const hero = computed(() => selection.value.find(product => product.categorySlug
         <p class="text-[10px] uppercase tracking-[.22em] text-[#9b712d]">À chaque envie, son bijou</p>
         <h2 class="mt-3 font-serif text-3xl sm:text-4xl">Et vous, plutôt…</h2>
       </div>
-      <div class="grid grid-cols-2 gap-4 sm:gap-6" :class="categories.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'">
+      <div class="grid grid-cols-2 gap-4 sm:gap-6"
+        :class="categories.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'">
         <NuxtLink v-for="category in categories" :key="category.slug" :to="`/collections/${category.slug}`"
           class="group">
           <div class="aspect-[4/5] overflow-hidden rounded-t-full bg-[#f2e9e2]">

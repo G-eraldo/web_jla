@@ -1,16 +1,40 @@
 <script setup>
+import { Snowflake } from 'lucide-vue-next'
+import { fetchAllStrapiPages } from '~/lib/strapi-pagination'
 import { collectionPage, collectionSeo, COLLECTION_SEO } from '~/lib/seo'
 
-definePageMeta({ layout: 'default', key: route => route.path })
+definePageMeta({ layout: 'default', alias: '/collections/selection/:slug', key: route => route.path })
 const route = useRoute()
 const router = useRouter()
 const config = useRuntimeConfig()
 const labels = Object.fromEntries(Object.entries(COLLECTION_SEO).map(([slug, item]) => [slug, item.title]))
-const seo = computed(() => collectionSeo(route.params.slug))
-if (!seo.value) throw createError({ statusCode: 404, message: 'Collection introuvable' })
-const title = computed(() => seo.value.title)
+const slug = route.params.slug
+const thematic = route.path.startsWith('/collections/selection/')
+let theme
+let members
+if (thematic) {
+  const { data, error } = await useJewelryCollections()
+  if (error.value) throw createError({ statusCode: 503, message: 'Collections temporairement indisponibles' })
+  theme = data.value.find(item => item.slug === slug)
+  if (!theme) throw createError({ statusCode: 404, message: 'Collection introuvable' })
+  const { find } = useStrapi()
+  const { data: items, error: itemsError } = await useAsyncData(`collection-products-${slug}`, () =>
+    fetchAllStrapiPages(pagination => find(`jewelry-collections/${encodeURIComponent(slug)}/products`, { pagination }))
+  )
+  if (itemsError.value) throw createError({ statusCode: 503, message: 'Bijoux temporairement indisponibles' })
+  members = new Set(items.value.map(item => item.slug))
+}
+const seo = theme ? { title: theme.name, description: theme.description || `Découvrez les bijoux de la sélection « ${theme.name} » de Maison JLA.` } : collectionSeo(slug)
+if (!seo) throw createError({ statusCode: 404, message: 'Collection introuvable' })
+const title = seo.title
+const winter = theme?.slug === 'collection-hivernale'
+const winterPhoto = 'https://images.maisonjla.fr/IMG_2836_879f6ea3a6.JPG'
+const cmsBanner = theme?.banner?.url
+  ? new URL(theme.banner.url, config.public.strapiUrl).href
+  : null
+const banner = winter && (!cmsBanner || cmsBanner === winterPhoto) ? '/collection-hivernale.webp' : cmsBanner
 const { listProducts } = useStoreProducts()
-const { data: products, pending, error, refresh } = await useAsyncData('product-catalog', listProducts, { default: () => [] })
+const { data: products, pending, error, refresh } = await useAsyncData('product-catalog', listProducts)
 if (error.value && import.meta.server) setResponseStatus(503, 'Service Unavailable')
 const queryText = value => typeof value === 'string' ? value : ''
 function updateFilters(changes) {
@@ -36,7 +60,7 @@ const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036
 const filteredProducts = computed(() => {
   const query = normalize(search.value.trim())
   const result = (products.value || []).filter(product =>
-    (route.params.slug === 'tous-les-bijoux' || product.categorySlug === route.params.slug)
+    (thematic ? members.has(product.slug) : slug === 'tous-les-bijoux' || product.categorySlug === slug)
     && (!availableOnly.value || product.stock > 0)
     && (!query || normalize(`${product.name} ${product.category}`).includes(query))
   )
@@ -59,7 +83,7 @@ function pageLocation(nextPage) {
 }
 function resetFilters() { return updateFilters({ q: undefined, sort: undefined, stock: undefined }) }
 const filtered = computed(() => Boolean(search.value || availableOnly.value || sort.value !== 'selection'))
-const pageTitle = computed(() => `${title.value}${page.value > 1 ? ` — Page ${page.value}` : ''}`)
+const pageTitle = computed(() => `${title}${page.value > 1 ? ` — Page ${page.value}` : ''}`)
 const canonical = computed(() => {
   const url = new URL(route.path, config.public.siteUrl)
   if (page.value > 1) url.searchParams.set('page', String(page.value))
@@ -71,9 +95,9 @@ const canonical = computed(() => {
 useHead(() => ({ link: [{ rel: 'canonical', href: canonical.value }] }))
 useSeoMeta({
   title: () => pageTitle.value,
-  description: () => seo.value.description,
+  description: () => seo.description,
   ogTitle: () => pageTitle.value,
-  ogDescription: () => seo.value.description,
+  ogDescription: () => seo.description,
   ogUrl: () => canonical.value,
   robots: () => filtered.value ? 'noindex, follow' : 'index, follow'
 })
@@ -92,13 +116,33 @@ useSchemaOrg([
 
 <template>
   <div>
-    <section class="border-b border-[#e8ded5] bg-[#f6eee9] px-5 py-12 text-center sm:px-8 sm:py-16">
+    <template v-if="theme">
+      <nav aria-label="Fil d’Ariane" class="mx-auto flex max-w-7xl gap-2 px-5 py-3 text-xs text-[#78695f] sm:px-8">
+        <NuxtLink to="/">Accueil</NuxtLink><span aria-hidden="true">›</span> Collections <span aria-hidden="true">›</span><span aria-current="page">{{ title }}</span>
+      </nav>
+      <section class="relative isolate flex items-center justify-end overflow-hidden bg-[#514137] text-white"
+        :class="winter ? 'winter-banner' : 'min-h-56 px-6 py-12 sm:min-h-80 sm:px-[12%]'">
+        <NuxtImg v-if="banner" :src="banner" format="webp" width="1200" alt="" fetchpriority="high"
+          class="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <div aria-hidden="true" class="absolute inset-0 -z-10 bg-gradient-to-l to-transparent"
+          :class="winter ? 'from-black/45 via-black/10' : 'from-black/65'" />
+        <div :class="{ 'winter-caption': winter }">
+          <h1 class="font-serif" :class="winter ? 'winter-title' : 'max-w-[14ch] text-right text-4xl leading-tight sm:text-6xl'">{{ title }}</h1>
+          <div v-if="winter" aria-hidden="true" class="mt-3 flex items-center justify-center gap-2 sm:mt-4">
+            <span class="h-px w-12 bg-white/85 sm:w-16" />
+            <Snowflake class="h-5 w-5 sm:h-6 sm:w-6" :stroke-width="1.25" />
+          </div>
+        </div>
+      </section>
+      <p v-if="theme.description" class="mx-auto max-w-2xl px-5 pt-6 text-center text-sm leading-7">{{ theme.description }}</p>
+    </template>
+    <section v-else class="border-b border-[#e8ded5] bg-[#f6eee9] px-5 py-12 text-center sm:px-8 sm:py-16">
       <p class="text-[10px] uppercase tracking-[0.25em] text-[#947756]">La collection Maison JLA</p>
       <h1 class="mt-4 font-serif text-4xl text-[#382b25] sm:text-6xl">{{ title }}</h1>
       <p class="mx-auto mt-5 max-w-lg text-sm leading-7 text-[#78695f]">{{ seo.intro }}</p>
     </section>
     <section class="mx-auto max-w-7xl px-5 pb-16 pt-7 sm:px-8 sm:pb-24">
-      <nav aria-label="Catégories de bijoux" class="flex flex-wrap justify-center gap-2 border-b border-[#e8ded5] pb-7">
+      <nav v-if="!theme" aria-label="Catégories de bijoux" class="flex flex-wrap justify-center gap-2 border-b border-[#e8ded5] pb-7">
         <NuxtLink v-for="(label, slug) in labels" :key="slug" :to="`/collections/${slug}`" :aria-current="route.params.slug === slug ? 'page' : undefined" class="rounded-full border px-4 py-2.5 text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#947756]" :class="route.params.slug === slug ? 'border-[#382b25] bg-[#382b25] text-white' : 'border-[#e8ded5] text-[#78695f] hover:border-[#947756] hover:text-[#382b25]'">{{ label }}</NuxtLink>
       </nav>
       <div class="grid gap-4 py-7 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto] lg:items-center">
@@ -118,7 +162,7 @@ useSchemaOrg([
         <div v-if="pending" class="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-6 md:grid-cols-3 lg:grid-cols-4" aria-busy="true" aria-label="Chargement des bijoux"><div v-for="item in 8" :key="item" class="aspect-[4/5] animate-pulse bg-[#f0e8e0]" /></div>
         <div v-else-if="error" role="alert" class="bg-[#f6eee9] px-6 py-12 text-center"><h2 class="font-serif text-2xl">La collection se fait attendre</h2><p class="mt-3 text-sm text-[#78695f]">Nous n’avons pas pu charger les bijoux. Réessayez dans un instant.</p><button type="button" class="mt-6 border-b border-[#382b25] pb-1 text-sm" @click="refresh()">Réessayer</button></div>
         <div v-else-if="visibleProducts.length" class="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4"><ProductCard v-for="product in visibleProducts" :key="product.id" :product="product" /></div>
-        <div v-else class="bg-[#f6eee9] px-6 py-14 text-center"><h2 class="font-serif text-2xl">Aucun bijou pour cette recherche</h2><p class="mt-3 text-sm leading-6 text-[#78695f]">Essayez un autre nom ou découvrez le reste de notre collection.</p><button v-if="search || availableOnly" type="button" class="mt-6 bg-[#382b25] px-6 py-3 text-xs text-white" @click="resetFilters">Effacer les filtres</button><NuxtLink v-else to="/collections/tous-les-bijoux" class="mt-6 inline-block bg-[#382b25] px-6 py-3 text-xs text-white">Voir tous les bijoux</NuxtLink></div>
+        <div v-else class="bg-[#f6eee9] px-6 py-14 text-center"><h2 class="font-serif text-2xl">{{ search || availableOnly ? 'Aucun bijou pour cette recherche' : 'Aucun bijou pour le moment' }}</h2><p class="mt-3 text-sm leading-6 text-[#78695f]">Essayez un autre nom ou découvrez le reste de notre collection.</p><button v-if="search || availableOnly" type="button" class="mt-6 bg-[#382b25] px-6 py-3 text-xs text-white" @click="resetFilters">Effacer les filtres</button><NuxtLink v-else to="/collections/tous-les-bijoux" class="mt-6 inline-block bg-[#382b25] px-6 py-3 text-xs text-white">Voir tous les bijoux</NuxtLink></div>
       </div>
       <nav v-if="pageCount > 1" aria-label="Pagination des bijoux" class="mt-12 flex items-center justify-center gap-3 border-t border-[#e8ded5] pt-8">
         <NuxtLink v-if="page > 1" :to="pageLocation(page - 1)" rel="prev" class="inline-flex min-h-11 items-center border border-[#e8ded5] px-4 text-xs transition-colors hover:border-[#947756]">Précédent</NuxtLink>
@@ -130,3 +174,29 @@ useSchemaOrg([
     </section>
   </div>
 </template>
+
+<style scoped>
+.winter-banner {
+  min-height: clamp(11rem, 56.25vw, 29rem);
+  padding: 1.5rem clamp(1rem, 5vw, 6rem);
+}
+
+.winter-caption {
+  width: 62%;
+  text-align: center;
+  text-shadow: 0 1px 6px rgb(35 19 10 / 55%);
+}
+
+.winter-title {
+  margin-inline: auto;
+  max-width: 10ch;
+  font-size: clamp(2.1rem, 10.5vw, 5rem);
+  line-height: .95;
+  text-wrap: balance;
+}
+
+@media (min-width: 48rem) {
+  .winter-banner { min-height: clamp(19rem, 32vw, 30rem); }
+  .winter-caption { width: 45%; }
+}
+</style>
