@@ -47,7 +47,7 @@ useSeoMeta({
         <section>
           <h2 class="font-serif text-3xl text-[#302722]">Conception et réalisation</h2>
           <p class="mt-4"><strong>La Fabrique du Code — Gérald François</strong>, entrepreneur individuel, SIRET : 994
-            074 458 00010, 11 rue de la Gare, 80360 Guillemont, France. E-mail : <a class="text-[#9b712d] underline"
+            074 458 00013, 11 rue de la Gare, 80360 Guillemont, France. E-mail : <a class="text-[#9b712d] underline"
               href="mailto:lafabriqueducode@gmail.com">lafabriqueducode@gmail.com</a>. Site : <a
               class="text-[#9b712d] underline" href="https://lafabriqueducode.fr" target="_blank"
               rel="noopener noreferrer">lafabriqueducode.fr</a>.</p>
