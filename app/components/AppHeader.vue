@@ -1,6 +1,6 @@
 <script setup>
 import { ArrowRight, ChevronDown, Menu, ShoppingBag, X } from 'lucide-vue-next'
-import { amountUntilFreeShipping } from '~/lib/shipping'
+import { shippingMessage, SHIPPING_OFFER } from '~/lib/shipping'
 
 const cart = useCartStore()
 const route = useRoute()
@@ -25,7 +25,6 @@ function closeCollections(event) {
 }
 watch(menuOpen, () => { collectionsOpen.value = false })
 const money = value => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(value)
-const freeShippingRemaining = computed(() => amountUntilFreeShipping(cart.total))
 const openCart = () => {
   menuOpen.value = false
   cartDialog.value?.showModal()
@@ -41,8 +40,7 @@ watch(() => route.fullPath, () => {
 <template>
   <header class="sticky top-0 z-40 border-b border-[#e9ddd3] bg-[#fffaf6]/95 backdrop-blur-md">
     <div class="bg-[#302722] px-4 py-2.5 text-center text-[10px] tracking-[.12em] text-[#fffaf6] sm:text-xs">
-      <NuxtLink to="/livraison">Livraison offerte dès 80 € d’achat <span class="hidden sm:inline">— à domicile ou en
-          point relais</span></NuxtLink>
+      <NuxtLink to="/livraison">{{ SHIPPING_OFFER }}</NuxtLink>
     </div>
     <div class="relative mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8 md:h-24">
       <button type="button"
@@ -142,9 +140,7 @@ watch(() => route.fullPath, () => {
             <span>Après remise</span><span>{{ money(cart.totalAfterDiscount) }}</span>
           </div>
           <p aria-live="polite" class="mt-2 text-xs leading-5 text-[#776b64]">
-            <template v-if="freeShippingRemaining">Encore {{ money(freeShippingRemaining) }} pour profiter de la
-              livraison offerte.</template>
-            <template v-else>Bonne nouvelle, la livraison vous est offerte.</template>
+            {{ shippingMessage(cart.total) }}
           </p>
           <NuxtLink to="/checkout"
             class="mt-5 flex min-h-14 items-center justify-center gap-3 bg-[#302722] px-4 text-sm text-white transition hover:bg-[#514137]"

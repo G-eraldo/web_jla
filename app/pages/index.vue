@@ -1,4 +1,6 @@
 <script setup>
+import { SHIPPING_OFFER } from '~/lib/shipping'
+
 definePageMeta({ layout: 'default' })
 useSeoMeta({
   title: 'Bijoux fantaisie à porter au quotidien',
@@ -56,7 +58,7 @@ const hero = computed(() => selection.value.find(product => product.categorySlug
 
     <div class="border-b border-[#e9ddd3] px-6 py-5">
       <div class="mx-auto grid max-w-5xl gap-3 text-center text-[11px] text-[#776b64] sm:grid-cols-3"><span>Paiement
-          sécurisé avec Mollie</span><span>Livraison offerte dès 80 € d’achat</span><span>Confirmation de commande
+          sécurisé avec Mollie</span><span>{{ SHIPPING_OFFER }}</span><span>Confirmation de commande
           par e-mail</span></div>
     </div>
 

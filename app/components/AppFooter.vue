@@ -1,5 +1,6 @@
 <script setup>
 import { LockKeyhole, Package, Truck } from 'lucide-vue-next';
+import { FREE_SHIPPING_THRESHOLDS } from '~/lib/shipping'
 </script>
 
 <template>
@@ -16,8 +17,8 @@ import { LockKeyhole, Package, Truck } from 'lucide-vue-next';
         <div class="flex items-center gap-4 sm:justify-center">
           <Truck class="h-5 w-5 shrink-0 text-[#986c35]" />
           <div>
-            <p class="text-sm">Livraison offerte dès 80 €</p>
-            <p class="mt-1 text-xs text-[#776b64]">À domicile ou en point relais</p>
+            <p class="text-sm">Livraison offerte</p>
+            <p class="mt-1 text-xs text-[#776b64]">Dès {{ FREE_SHIPPING_THRESHOLDS.pickup }} € en point relais et dès {{ FREE_SHIPPING_THRESHOLDS.home }} € à domicile</p>
           </div>
         </div>
         <div class="flex items-center gap-4 sm:justify-center">

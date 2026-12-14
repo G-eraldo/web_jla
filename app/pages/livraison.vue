@@ -1,31 +1,32 @@
 <script setup>
+import { FREE_SHIPPING_THRESHOLDS, SHIPPING_OFFER } from '~/lib/shipping'
+
 definePageMeta({ layout: 'default' })
 useSeoMeta({
   title: 'Livraison et paiement',
-  description: 'Livraison offerte dès 80 € d’achat en France métropolitaine, à domicile ou en point relais Mondial Relay. Paiement par carte bancaire via Mollie.',
+  description: `${SHIPPING_OFFER} en France métropolitaine. Paiement via Mollie.`,
   ogTitle: 'Livraison et paiement',
-  ogDescription: 'Livraison offerte dès 80 € en France métropolitaine, à domicile ou en point relais.'
+  ogDescription: `${SHIPPING_OFFER} en France métropolitaine.`
 })
 </script>
 <template>
   <section class="mx-auto max-w-5xl px-6 py-14 sm:py-20">
     <p class="text-[10px] uppercase tracking-[.22em] text-[#9b712d]">Pour commander sereinement</p>
     <h1 class="mt-4 font-serif text-4xl sm:text-5xl">Livraison & paiement</h1>
-    <p class="mt-5 max-w-2xl text-sm leading-7 text-[#776b64]">En France métropolitaine, la livraison vous est offerte
-      dès 80 € d’achat, à domicile comme en point relais. En dessous de ce montant, choisissez l’option qui vous
-      convient. Le délai prévu est de 3 à 6 jours ouvrés à compter de la confirmation du paiement.</p>
+    <p class="mt-5 max-w-2xl text-sm leading-7 text-[#776b64]">{{ SHIPPING_OFFER }} en France métropolitaine.
+      Ces seuils s’appliquent au montant des produits avant remise. Le délai prévu est de 3 à 6 jours ouvrés à compter de la confirmation du paiement.</p>
     <div class="my-10 grid gap-5 sm:grid-cols-2">
       <section class="bg-[#f2e9e2] p-7">
         <p class="text-xs uppercase tracking-widest">En point relais</p>
         <h2 class="mt-3 font-serif text-3xl">Mondial Relay · 3,90 €</h2>
         <p class="mt-4 text-sm leading-7 text-[#776b64]">Choisissez votre point relais lors de la commande, à partir de
-          votre code postal. Livraison offerte dès 80 € d’achat.</p>
+          votre code postal. La livraison est offerte dès {{ FREE_SHIPPING_THRESHOLDS.pickup }} € d’achat.</p>
       </section>
       <section class="bg-[#f2e2de] p-7">
         <p class="text-xs uppercase tracking-widest">Chez vous</p>
         <h2 class="mt-3 font-serif text-3xl">À domicile · 7,90 €</h2>
-        <p class="mt-4 text-sm leading-7 text-[#776b64]">Renseignez votre adresse de livraison. Les frais sont affichés
-          dans le récapitulatif avant le paiement et offerts dès 80 € d’achat.</p>
+        <p class="mt-4 text-sm leading-7 text-[#776b64]">Renseignez votre adresse de livraison. La livraison est offerte
+          dès {{ FREE_SHIPPING_THRESHOLDS.home }} € d’achat.</p>
       </section>
     </div>
     <div class="divide-y divide-[#e9ddd3]">
