@@ -2,8 +2,9 @@
 import { SHIPPING_OFFER } from '~/lib/shipping'
 
 definePageMeta({ layout: 'default' })
+useHead({ titleTemplate: '%s' })
 useSeoMeta({
-  title: 'Bijoux fantaisie à porter au quotidien',
+  title: 'Maison JLA · Boutique de bijoux fantaisie en acier inoxydable',
   description: 'Colliers, bracelets, bagues et boucles d’oreilles Maison JLA. Des bijoux fantaisie à choisir pour soi ou à offrir, livrés en France métropolitaine.',
   ogTitle: 'Bijoux fantaisie à porter au quotidien',
   ogDescription: 'Colliers, bracelets, bagues, boucles d’oreilles et parures Maison JLA. Des bijoux fantaisie à choisir pour soi ou à offrir.'

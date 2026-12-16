@@ -1,7 +1,7 @@
 <script setup>
 import { Snowflake } from 'lucide-vue-next'
 import { fetchAllStrapiPages } from '~/lib/strapi-pagination'
-import { collectionPage, collectionSeo, COLLECTION_SEO } from '~/lib/seo'
+import { collectionPage, collectionSeo, COLLECTION_SEO, paginatedDescription } from '~/lib/seo'
 
 definePageMeta({ layout: 'default', alias: '/collections/selection/:slug', key: route => route.path })
 const route = useRoute()
@@ -95,9 +95,9 @@ const canonical = computed(() => {
 useHead(() => ({ link: [{ rel: 'canonical', href: canonical.value }] }))
 useSeoMeta({
   title: () => pageTitle.value,
-  description: () => seo.description,
+  description: () => paginatedDescription(seo.description, page.value),
   ogTitle: () => pageTitle.value,
-  ogDescription: () => seo.description,
+  ogDescription: () => paginatedDescription(seo.description, page.value),
   ogUrl: () => canonical.value,
   robots: () => filtered.value ? 'noindex, follow' : 'index, follow'
 })

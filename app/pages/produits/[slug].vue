@@ -1,6 +1,6 @@
 <script setup>
 import { Check, ChevronDown, PackageCheck, ShieldCheck, ShoppingBag } from 'lucide-vue-next'
-import { productSeoDescription } from '~/lib/seo'
+import { productSeoDescription, productSeoTitle } from '~/lib/seo'
 import { FREE_SHIPPING_THRESHOLDS, SHIPPING_OFFER } from '~/lib/shipping'
 
 definePageMeta({ key: route => route.params.slug })
@@ -33,7 +33,7 @@ function addToCart() {
 }
 watch(() => route.params.slug, () => { added.value = false; announcement.value = ''; selectedImage.value = 0 })
 useSeoMeta({
-  title: () => product.value?.name || 'Bijou Maison JLA',
+  title: () => productSeoTitle(product.value),
   description: () => productSeoDescription(product.value),
   ogTitle: () => product.value?.name || 'Bijou Maison JLA',
   ogDescription: () => productSeoDescription(product.value),
