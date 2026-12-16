@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { collectionPage, collectionSeo, COLLECTION_SLUGS, productSeoDescription } from '../app/lib/seo.js'
+import { collectionPage, collectionSeo, COLLECTION_SLUGS, paginatedDescription, productSeoDescription, productSeoTitle } from '../app/lib/seo.js'
 import { fetchAllStrapiPages } from '../app/lib/strapi-pagination.js'
 
 test('chaque collection publique a un titre et une description distincts', () => {
@@ -52,4 +52,16 @@ test('les modèles de même prix et composition gardent des descriptions distinc
   assert.ok(evora.includes('acier inoxydable'))
   assert.ok(evora.includes('10,00'))
   assert.ok(productSeoDescription({ ...common, name: 'Bague Evora', description: 'Description '.repeat(40) }).length <= 160)
+})
+
+test('le titre produit mentionne la matière sans la répéter', () => {
+  assert.equal(productSeoTitle({ name: 'Collier Dubai Doré', description: 'Collier en acier inoxydable 316L couleur or.' }), 'Collier Dubai Doré en acier inoxydable')
+  assert.equal(productSeoTitle({ name: 'Bague acier inoxydable', description: 'Bague en acier inoxydable.' }), 'Bague acier inoxydable')
+  assert.equal(productSeoTitle({ name: 'Parure Capri', description: 'Ensemble assorti.' }), 'Parure Capri')
+  assert.equal(productSeoTitle(null), 'Bijou Maison JLA')
+})
+
+test('les pages suivantes d’une collection ont une description distincte', () => {
+  assert.equal(paginatedDescription('Colliers Maison JLA.', 1), 'Colliers Maison JLA.')
+  assert.equal(paginatedDescription('Colliers Maison JLA.', 2), 'Page 2 · Colliers Maison JLA.')
 })

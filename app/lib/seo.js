@@ -59,3 +59,15 @@ export function productSeoDescription(product) {
     : description
   return `${prefix}${detail}${suffix}`.slice(0, 160)
 }
+
+// La matière n'apparaît que dans la description : l'ajouter au <title> cible les recherches « collier acier inoxydable ».
+export function productSeoTitle(product) {
+  const name = String(product?.name || 'Bijou Maison JLA').trim()
+  const description = String(product?.description || '')
+  if (/acier inoxydable/i.test(name) || !/acier inoxydable/i.test(description)) return name
+  return `${name} en acier inoxydable`
+}
+
+export function paginatedDescription(description, page) {
+  return page > 1 ? `Page ${page} · ${description}` : description
+}
