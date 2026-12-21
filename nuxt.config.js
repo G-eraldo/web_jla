@@ -76,7 +76,8 @@ export default defineNuxtConfig({
     public: {
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000',
       strapiUrl: process.env.STRAPI_URL || 'http://localhost:1337',
-      mediaPublicUrl: process.env.NUXT_PUBLIC_MEDIA_PUBLIC_URL || 'https://images.maisonjla.fr'
+      mediaPublicUrl: process.env.NUXT_PUBLIC_MEDIA_PUBLIC_URL || 'https://images.maisonjla.fr',
+      googleReviewUrl: process.env.NUXT_PUBLIC_GOOGLE_REVIEW_URL || 'https://g.page/r/CfOhSdcxyOlkEAE/review'
     }
   },
   // Les sources des builds ne doivent pas être publiables : les sourcemaps

@@ -42,20 +42,20 @@ onBeforeUnmount(() => clearTimeout(statusTimer))
 
 <template>
   <section class="mx-auto max-w-2xl px-6 py-28 text-center">
-    <p class="text-xs uppercase tracking-widest text-[#9b712d]">Retour de paiement</p>
+    <p class="text-xs text-champagne-ink">Retour de paiement</p>
     <h1 v-if="paymentStatus === 'pending'" class="mt-5 font-serif text-5xl">Nous vérifions votre paiement.</h1>
     <h1 v-else-if="paymentStatus === 'paid'" class="mt-5 font-serif text-5xl">Merci infiniment.</h1>
     <h1 v-else class="mt-5 font-serif text-5xl">Votre paiement nécessite un suivi.</h1>
-    <p v-if="paymentStatus === 'paid'" class="mx-auto mt-6 max-w-lg text-sm leading-6 text-[#776b64]">Votre paiement est
+    <p v-if="paymentStatus === 'paid'" class="mx-auto mt-6 max-w-lg text-sm leading-6 text-sourdine">Votre paiement est
       confirmé. Votre e-mail de confirmation et votre facture vont vous parvenir.</p>
-    <p v-else-if="paymentStatus === 'refund_pending'" class="mx-auto mt-6 max-w-lg text-sm leading-6 text-[#776b64]">Votre paiement a été reçu, mais nous ne pouvons pas préparer cette commande. Son remboursement est en cours. Vous recevrez un e-mail de suivi dès que possible.</p>
-    <p v-else-if="paymentStatus === 'refunded'" class="mx-auto mt-6 max-w-lg text-sm leading-6 text-[#776b64]">Ce paiement a été remboursé. Le remboursement peut prendre quelques jours ouvrés pour apparaître sur votre compte. Contactez-nous si vous avez besoin d’aide.</p>
-    <p v-else-if="['refund_review', 'refund_failed'].includes(paymentStatus)" role="alert" class="mx-auto mt-6 max-w-lg text-sm leading-6 text-[#776b64]">Votre paiement nécessite une vérification. Nous faisons le nécessaire ; contactez contact@maisonjla.fr si vous n’avez pas reçu de nouvelles.</p>
-    <p v-else class="mx-auto mt-6 max-w-lg text-sm leading-6 text-[#776b64]">Nous vérifions votre paiement de façon
+    <p v-else-if="paymentStatus === 'refund_pending'" class="mx-auto mt-6 max-w-lg text-sm leading-6 text-sourdine">Votre paiement a été reçu, mais nous ne pouvons pas préparer cette commande. Son remboursement est en cours. Vous recevrez un e-mail de suivi dès que possible.</p>
+    <p v-else-if="paymentStatus === 'refunded'" class="mx-auto mt-6 max-w-lg text-sm leading-6 text-sourdine">Ce paiement a été remboursé. Le remboursement peut prendre quelques jours ouvrés pour apparaître sur votre compte. Contactez-nous si vous avez besoin d’aide.</p>
+    <p v-else-if="['refund_review', 'refund_failed'].includes(paymentStatus)" role="alert" class="mx-auto mt-6 max-w-lg text-sm leading-6 text-sourdine">Votre paiement nécessite une vérification. Nous faisons le nécessaire ; contactez contact@maisonjla.fr si vous n’avez pas reçu de nouvelles.</p>
+    <p v-else class="mx-auto mt-6 max-w-lg text-sm leading-6 text-sourdine">Nous vérifions votre paiement de façon
       sécurisée.
       Vous recevrez un e-mail de confirmation dès qu’il sera validé.</p>
     <NuxtLink to="/collections/tous-les-bijoux"
-      class="mt-8 inline-block bg-[#302722] px-6 py-4 text-xs uppercase tracking-widest text-white">Continuer la
+      class="mt-8 inline-block bg-brun px-6 py-4 text-xs text-white rounded-full">Continuer la
       découverte</NuxtLink>
   </section>
 </template>

@@ -17,9 +17,9 @@
 @tailwind utilities;
 @layer base {
   body {
-    @apply bg-[#fffaf6] font-sans text-[#2f2925] antialiased;
+    @apply bg-white font-sans text-brun antialiased;
   }
   :focus-visible {
-    @apply outline outline-2 outline-offset-4 outline-[#916b56];
+    @apply outline outline-2 outline-offset-4 outline-champagne-ink;
   }
 }

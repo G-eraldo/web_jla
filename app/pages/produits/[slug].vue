@@ -83,83 +83,83 @@ useSchemaOrg([
 
 <template>
   <main class="mx-auto max-w-[1400px] px-5 pb-16 pt-6 sm:px-8 sm:pb-24 sm:pt-8">
-    <p v-if="pending" role="status" class="py-20 text-center text-sm text-[#776b64]">Votre bijou se prépare…</p>
+    <p v-if="pending" role="status" class="py-20 text-center text-sm text-sourdine">Votre bijou se prépare…</p>
     <div v-else-if="error" role="alert" class="py-20 text-center">
       <h1 class="font-serif text-3xl">La fiche n’a pas pu être chargée.</h1>
-      <button type="button" class="mt-6 min-h-12 bg-[#302722] px-6 text-sm text-white" @click="refresh()">Réessayer</button>
+      <button type="button" class="mt-6 min-h-12 bg-brun px-6 text-sm text-white rounded-full" @click="refresh()">Réessayer</button>
     </div>
     <div v-else-if="!product" class="py-20 text-center">
       <h1 class="font-serif text-3xl">Bijou introuvable.</h1>
-      <NuxtLink to="/collections/tous-les-bijoux" class="mt-6 inline-block bg-[#302722] px-6 py-3 text-sm text-white">Voir tous les bijoux</NuxtLink>
+      <NuxtLink to="/collections/tous-les-bijoux" class="mt-6 inline-block bg-brun px-6 py-3 text-sm text-white rounded-full">Voir tous les bijoux</NuxtLink>
     </div>
     <template v-else-if="product">
-      <nav aria-label="Fil d’Ariane" class="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[.12em] text-[#8a7b72] sm:gap-3">
+      <nav aria-label="Fil d’Ariane" class="flex flex-wrap items-center gap-2 text-xs text-sourdine sm:gap-3">
         <NuxtLink to="/" class="hover:underline">Accueil</NuxtLink><span aria-hidden="true">/</span>
         <NuxtLink :to="category.to" class="hover:underline">{{ category.label }}</NuxtLink><span aria-hidden="true">/</span>
-        <span aria-current="page" class="text-[#302722]">{{ product.name }}</span>
+        <span aria-current="page" class="text-brun">{{ product.name }}</span>
       </nav>
       <div class="mt-6 grid items-start gap-9 lg:grid-cols-[minmax(0,1.18fr)_minmax(390px,.82fr)] lg:gap-12 xl:gap-20">
         <div class="grid gap-3 sm:gap-4" :class="{ 'sm:grid-cols-[72px_minmax(0,1fr)]': gallery.length > 1 }">
           <div v-if="gallery.length > 1" class="order-2 flex gap-3 overflow-x-auto sm:order-1 sm:flex-col">
-            <button v-for="(image, index) in gallery" :key="image" type="button" class="shrink-0 border bg-[#f0e8e0] transition" :class="selectedImage === index ? 'border-[#302722]' : 'border-transparent opacity-65 hover:opacity-100'" :aria-label="`Afficher la vue ${index + 1} de ${product.name}`" :aria-pressed="selectedImage === index" @click="selectedImage = index">
+            <button v-for="(image, index) in gallery" :key="image" type="button" class="shrink-0 border bg-soie transition rounded-[10px]" :class="selectedImage === index ? 'border-brun' : 'border-transparent opacity-65 hover:opacity-100'" :aria-label="`Afficher la vue ${index + 1} de ${product.name}`" :aria-pressed="selectedImage === index" @click="selectedImage = index">
               <NuxtImg :src="image" format="webp" alt="" width="72" height="90" densities="1x 2x" loading="lazy" class="h-[90px] w-[72px] object-cover" />
             </button>
           </div>
-          <div class="relative order-1 overflow-hidden bg-[#f0e8e0] sm:order-2">
+          <div class="relative order-1 overflow-hidden bg-soie sm:order-2 rounded-[20px]">
             <NuxtImg :src="gallery[selectedImage]" format="webp" :alt="product.name" width="900" height="1125" sizes="100vw sm:80vw lg:50vw xl:700px" densities="1x 2x" fetchpriority="high" class="aspect-[4/5] w-full object-cover" :class="{ 'opacity-65': product.stock < 1 }" />
-            <span class="absolute left-4 top-4 bg-[#fffaf6]/90 px-3 py-2 text-[9px] uppercase tracking-[.18em] backdrop-blur-sm">Maison JLA</span>
+            <span class="absolute left-4 top-4 bg-white/90 px-3 py-2 text-xs backdrop-blur-sm">Maison JLA</span>
           </div>
         </div>
         <div class="lg:sticky lg:top-40 lg:py-5">
           <div class="flex items-center justify-between gap-4">
-            <NuxtLink :to="category.to" class="text-[10px] uppercase tracking-[.22em] text-[#986c35] hover:underline">{{ category.label }}</NuxtLink>
-            <p v-if="product.stock > 0" class="flex items-center gap-2 text-[10px] uppercase tracking-[.14em] text-[#64704f]"><span class="h-1.5 w-1.5 rounded-full bg-[#78805e]" />En stock</p>
+            <NuxtLink :to="category.to" class="text-sm text-champagne-ink hover:underline">{{ category.label }}</NuxtLink>
+            <p v-if="product.stock > 0" class="flex items-center gap-2 text-xs text-[#64704f]"><span class="h-1.5 w-1.5 rounded-full bg-[#78805e]" />En stock</p>
           </div>
-          <h1 class="mt-5 font-serif text-4xl leading-[1.04] tracking-[-.02em] text-[#302722] sm:text-5xl xl:text-[3.5rem]">{{ product.name }}</h1>
-          <p class="mt-4 text-lg text-[#514137]">{{ money(product.price) }}</p>
-          <p class="mt-3 text-xs leading-6 text-[#776b64]">Garantie légale de conformité de deux ans et garantie des vices cachés. Aucune garantie commerciale n’est proposée. Vous disposez de 14 jours à compter du lendemain de la réception pour vous rétracter, sans motif ; les frais de retour sont à votre charge. <NuxtLink class="underline underline-offset-4" to="/retractation">Exercer mon droit de rétractation</NuxtLink>.</p>
-          <p class="mt-7 whitespace-pre-line text-sm leading-7 text-[#776b64]">{{ product.description }}</p>
-          <aside v-if="product.safety" class="mt-6 border border-[#e9ddd3] bg-[#fffaf6] p-4 text-xs leading-6 text-[#776b64]">
-            <p class="font-medium uppercase tracking-[.14em] text-[#302722]">Sécurité et fabricant</p>
+          <h1 class="mt-5 font-serif text-4xl leading-[1.04] tracking-[-.02em] text-brun sm:text-5xl xl:text-[3.5rem]">{{ product.name }}</h1>
+          <p class="mt-4 text-lg text-brun-2">{{ money(product.price) }}</p>
+          <p class="mt-3 text-xs leading-6 text-sourdine">Garantie légale de conformité de deux ans et garantie des vices cachés. Aucune garantie commerciale n’est proposée. Vous disposez de 14 jours à compter du lendemain de la réception pour vous rétracter, sans motif ; les frais de retour sont à votre charge. <NuxtLink class="underline underline-offset-4" to="/retractation">Exercer mon droit de rétractation</NuxtLink>.</p>
+          <p class="mt-7 whitespace-pre-line text-sm leading-7 text-sourdine">{{ product.description }}</p>
+          <aside v-if="product.safety" class="mt-6 border border-ligne bg-white p-4 text-xs leading-6 text-sourdine rounded-[14px]">
+            <p class="font-medium text-brun">Sécurité et fabricant</p>
             <p class="mt-2 whitespace-pre-line">{{ product.safety.safetyWarnings }}</p>
             <p class="mt-2">{{ product.safety.mainMaterials }} · {{ product.safety.manufacturerBrand }} — {{ product.safety.manufacturerCompany }}</p>
             <p class="mt-1 whitespace-pre-line">{{ product.safety.manufacturerPostalAddress }} · <a :href="`mailto:${product.safety.manufacturerEmail}`" class="underline underline-offset-4">{{ product.safety.manufacturerEmail }}</a></p>
           </aside>
-          <p v-if="product.stock < 1" class="mt-7 border-l-2 border-[#b58132] pl-4 text-sm leading-6 text-[#986c35]">Ce bijou est actuellement épuisé.</p>
+          <p v-if="product.stock < 1" class="mt-7 border-l-2 border-champagne-ink pl-4 text-sm leading-6 text-champagne-ink">Ce bijou est actuellement épuisé.</p>
           <ClientOnly>
-            <button type="button" class="mt-8 flex min-h-14 w-full items-center justify-center gap-3 bg-[#302722] px-5 text-sm text-white transition hover:bg-[#514137] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:opacity-50" :disabled="available < 1" @click="addToCart">
+            <button type="button" class="mt-8 flex min-h-14 w-full items-center justify-center gap-3 bg-brun px-5 text-sm text-white transition hover:bg-brun-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:opacity-50 rounded-full" :disabled="available < 1" @click="addToCart">
               <Check v-if="added && available > 0" class="h-4 w-4" />
               <ShoppingBag v-else class="h-4 w-4" />
               {{ product.stock < 1 ? 'Rupture de stock' : available < 1 ? 'Quantité disponible déjà au panier' : added ? 'Ajouter un autre exemplaire' : 'Ajouter au panier' }}
             </button>
-            <template #fallback><button type="button" disabled class="mt-8 min-h-14 w-full bg-[#302722] px-5 text-sm text-white opacity-50">Ajouter au panier</button></template>
+            <template #fallback><button type="button" disabled class="mt-8 min-h-14 w-full bg-brun px-5 text-sm text-white opacity-50 rounded-full">Ajouter au panier</button></template>
           </ClientOnly>
           <p role="status" aria-live="polite" aria-atomic="true" class="mt-3 text-center text-xs leading-6 text-[#646b51]">{{ announcement }}</p>
-          <NuxtLink v-if="added" to="/checkout" class="mt-2 flex min-h-12 items-center justify-center border border-[#302722] px-5 text-sm transition hover:bg-[#f3e9e2]">Finaliser ma commande →</NuxtLink>
-          <div class="mt-5 grid grid-cols-2 divide-x divide-[#e9ddd3] border-y border-[#e9ddd3] py-4 text-center">
-            <div class="px-3"><ShieldCheck class="mx-auto h-5 w-5 text-[#986c35]" /><p class="mt-2 text-[10px] leading-4 text-[#776b64]">Paiement sécurisé<br>avec Mollie</p></div>
-            <div class="px-3"><PackageCheck class="mx-auto h-5 w-5 text-[#986c35]" /><p class="mt-2 text-[10px] leading-4 text-[#776b64]">Livraison offerte<br>dès {{ FREE_SHIPPING_THRESHOLDS.pickup }} € en point relais</p></div>
+          <NuxtLink v-if="added" to="/checkout" class="mt-2 flex min-h-12 items-center justify-center border border-brun px-5 text-sm transition hover:bg-soie rounded-full">Finaliser ma commande →</NuxtLink>
+          <div class="mt-5 grid grid-cols-2 divide-x divide-ligne border-y border-ligne py-4 text-center">
+            <div class="px-3"><ShieldCheck class="mx-auto h-5 w-5 text-champagne-ink" /><p class="mt-2 text-xs leading-4 text-sourdine">Paiement sécurisé<br>avec Mollie</p></div>
+            <div class="px-3"><PackageCheck class="mx-auto h-5 w-5 text-champagne-ink" /><p class="mt-2 text-xs leading-4 text-sourdine">Livraison offerte<br>dès {{ FREE_SHIPPING_THRESHOLDS.pickup }} € en point relais</p></div>
           </div>
 
-          <div class="divide-y divide-[#e9ddd3] border-b border-[#e9ddd3]">
+          <div class="divide-y divide-ligne border-b border-ligne">
             <details class="group">
               <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm [&::-webkit-details-marker]:hidden">
-                <span>Livraison & retours</span><ChevronDown class="h-4 w-4 shrink-0 text-[#986c35] transition-transform group-open:rotate-180" />
+                <span>Livraison & retours</span><ChevronDown class="h-4 w-4 shrink-0 text-champagne-ink transition-transform group-open:rotate-180" />
               </summary>
-              <div class="pb-6 text-xs leading-6 text-[#776b64]">
+              <div class="pb-6 text-xs leading-6 text-sourdine">
                 <p>{{ SHIPPING_OFFER }}. Vous disposez de 14 jours à compter du lendemain de la réception pour vous rétracter, sans motif. Les frais de retour sont à votre charge.</p>
                 <NuxtLink to="/livraison" class="mt-2 inline-flex min-h-8 items-center underline underline-offset-4">Voir les délais et modalités</NuxtLink>
               </div>
             </details>
             <details v-if="product.safety" class="group">
               <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm [&::-webkit-details-marker]:hidden">
-                <span>Sécurité, composition & traçabilité</span><ChevronDown class="h-4 w-4 shrink-0 text-[#986c35] transition-transform group-open:rotate-180" />
+                <span>Sécurité, composition & traçabilité</span><ChevronDown class="h-4 w-4 shrink-0 text-champagne-ink transition-transform group-open:rotate-180" />
               </summary>
-              <dl class="grid gap-x-6 gap-y-5 pb-7 text-xs leading-6 text-[#776b64] sm:grid-cols-2">
-                <div><dt class="text-[10px] font-medium uppercase tracking-[.14em] text-[#302722]">Référence</dt><dd class="mt-1">{{ product.safety.productReference }}<template v-if="product.safety.batchNumber"> · Lot {{ product.safety.batchNumber }}</template></dd></div>
-                <div><dt class="text-[10px] font-medium uppercase tracking-[.14em] text-[#302722]">Composition</dt><dd class="mt-1">{{ product.safety.mainMaterials }}</dd></div>
-                <div class="sm:col-span-2"><dt class="text-[10px] font-medium uppercase tracking-[.14em] text-[#302722]">Fabricant</dt><dd class="mt-1">{{ product.safety.manufacturerBrand }} — {{ product.safety.manufacturerCompany }}<br><span class="whitespace-pre-line">{{ product.safety.manufacturerPostalAddress }}</span><br><a :href="`mailto:${product.safety.manufacturerEmail}`" class="underline underline-offset-4">{{ product.safety.manufacturerEmail }}</a></dd></div>
-                <div class="sm:col-span-2"><dt class="text-[10px] font-medium uppercase tracking-[.14em] text-[#302722]">Avertissements</dt><dd class="mt-1 whitespace-pre-line">{{ product.safety.safetyWarnings }}</dd></div>
+              <dl class="grid gap-x-6 gap-y-5 pb-7 text-xs leading-6 text-sourdine sm:grid-cols-2">
+                <div><dt class="text-xs font-medium text-brun">Référence</dt><dd class="mt-1">{{ product.safety.productReference }}<template v-if="product.safety.batchNumber"> · Lot {{ product.safety.batchNumber }}</template></dd></div>
+                <div><dt class="text-xs font-medium text-brun">Composition</dt><dd class="mt-1">{{ product.safety.mainMaterials }}</dd></div>
+                <div class="sm:col-span-2"><dt class="text-xs font-medium text-brun">Fabricant</dt><dd class="mt-1">{{ product.safety.manufacturerBrand }} — {{ product.safety.manufacturerCompany }}<br><span class="whitespace-pre-line">{{ product.safety.manufacturerPostalAddress }}</span><br><a :href="`mailto:${product.safety.manufacturerEmail}`" class="underline underline-offset-4">{{ product.safety.manufacturerEmail }}</a></dd></div>
+                <div class="sm:col-span-2"><dt class="text-xs font-medium text-brun">Avertissements</dt><dd class="mt-1 whitespace-pre-line">{{ product.safety.safetyWarnings }}</dd></div>
               </dl>
             </details>
           </div>
@@ -167,7 +167,7 @@ useSchemaOrg([
       </div>
       <section v-if="suggestions.length" aria-labelledby="suggestions-title" class="pt-20 sm:pt-28">
         <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
-          <div><p class="text-[10px] uppercase tracking-[.22em] text-[#986c35]">Les jolis accords</p><h2 id="suggestions-title" class="mt-3 font-serif text-3xl sm:text-4xl">À porter ensemble, ou pas.</h2></div>
+          <div><p class="text-sm text-champagne-ink">Les jolis accords</p><h2 id="suggestions-title" class="mt-3 font-serif text-3xl sm:text-4xl">À porter ensemble, ou pas.</h2></div>
           <NuxtLink to="/collections/tous-les-bijoux" class="py-2 text-xs underline underline-offset-4">Explorer la collection →</NuxtLink>
         </div>
         <div class="grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-6 lg:grid-cols-4"><ProductCard v-for="item in suggestions" :key="item.id" :product="item" /></div>

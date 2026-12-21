@@ -1,5 +1,7 @@
 <script setup>
-import { SHIPPING_OFFER } from '~/lib/shipping'
+import { ArrowRight, LockKeyhole, ShieldCheck, Star, Truck } from 'lucide-vue-next'
+import { FREE_SHIPPING_THRESHOLDS } from '~/lib/shipping'
+import { reviews } from '~/data/reviews'
 
 definePageMeta({ layout: 'default' })
 useHead({ titleTemplate: '%s' })
@@ -12,6 +14,8 @@ useSeoMeta({
 const { listProducts } = useStoreProducts()
 const { data: products, pending, error } = await useAsyncData('product-catalog', listProducts)
 if (error.value && import.meta.server) setResponseStatus(503, 'Service Unavailable')
+const googleReviewUrl = useRuntimeConfig().public.googleReviewUrl
+const money = value => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(value)
 const categories = computed(() => [
   { slug: 'colliers', name: 'Colliers', note: 'Tout près du cœur' },
   { slug: 'boucles', name: 'Boucles d’oreilles', note: 'Une touche d’éclat' },
@@ -20,106 +24,130 @@ const categories = computed(() => [
   ...(products.value?.some(product => product.categorySlug === 'parures')
     ? [{ slug: 'parures', name: 'Parures', note: 'Les bijoux assortis' }] : []),
 ].map(category => ({ ...category, image: products.value?.find(product => product.categorySlug === category.slug)?.image })))
+const available = computed(() => (products.value || []).filter(product => product.stock > 0))
 const selection = computed(() => {
-  const available = (products.value || []).filter(product => product.stock > 0)
-  const distinct = categories.value.map(category => available.find(product => product.categorySlug === category.slug)).filter(Boolean)
-  return [...distinct, ...available.filter(product => !distinct.includes(product))].slice(0, 4)
+  const distinct = categories.value.map(category => available.value.find(product => product.categorySlug === category.slug)).filter(Boolean)
+  return [...distinct, ...available.value.filter(product => !distinct.includes(product))].slice(0, 4)
 })
-const hero = computed(() => selection.value.find(product => product.categorySlug === 'colliers') || selection.value[0])
+// Triptyque : boucles, collier au centre, bague ; repli sur la sélection si une catégorie manque.
+const triptych = computed(() => {
+  const pick = ['boucles', 'colliers', 'bagues'].map(slug => available.value.find(product => product.categorySlug === slug))
+  const rest = selection.value.filter(product => !pick.includes(product))
+  return pick.map(product => product || rest.shift()).filter(Boolean)
+})
+const promises = [
+  { icon: ShieldCheck, title: 'Acier inoxydable', text: 'Des bijoux faits pour tous les jours' },
+  { icon: LockKeyhole, title: 'Paiement sécurisé', text: 'Avec Mollie, confirmation par e-mail' },
+  { icon: Truck, title: 'Livraison offerte', text: `Dès ${FREE_SHIPPING_THRESHOLDS.pickup} € en point relais, ${FREE_SHIPPING_THRESHOLDS.home} € à domicile` }
+]
 </script>
 
 <template>
   <div>
     <p v-if="error" role="alert"
-      class="border-b border-[#e8ded5] bg-[#f8f2ed] px-5 py-4 text-center text-sm text-[#776b64]">Notre catalogue est
+      class="border-b border-ligne bg-soie px-5 py-4 text-center text-sm text-sourdine">Notre catalogue est
       temporairement indisponible. Réessayez dans quelques instants ou écrivez-nous à contact@maisonjla.fr.</p>
-    <section class="grid overflow-hidden bg-[#f2e9e2] lg:grid-cols-2">
-      <div class="flex flex-col justify-center px-6 py-14 sm:px-12 sm:py-20 lg:px-20 xl:pl-28">
-        <p class="text-[10px] font-medium uppercase tracking-[.24em] text-[#8a653e]">Maison JLA · Bijoux fantaisie</p>
-        <h1 class="mt-6 max-w-lg font-serif text-5xl leading-[1.08] tracking-tight sm:text-6xl xl:text-7xl">Un petit
-          détail.<br>Un grand <span class="italic text-[#916b56]">coup de cœur.</span></h1>
-        <p class="mt-7 max-w-sm text-sm leading-7 text-[#776b64]">Des bijoux à choisir pour soi, à offrir avec le cœur
-          et à porter au gré de ses envies.</p>
-        <NuxtLink to="/collections/tous-les-bijoux"
-          class="mt-8 inline-flex min-h-12 w-fit items-center gap-8 bg-[#302722] px-7 py-4 text-xs text-white transition hover:bg-[#654b3d]">
-          Trouver mon bijou </NuxtLink>
-        <p class="mt-7 text-xs text-[#776b64]">Colliers, bracelets, bagues & boucles d’oreilles</p>
-      </div>
-      <div class="relative min-h-80 bg-[#e6d7c7] sm:min-h-[460px] lg:min-h-[590px]">
-        <NuxtImg v-if="hero" :src="hero.image" format="webp" :alt="hero.name" width="1200" height="1500"
-          sizes="100vw lg:50vw" densities="1x 2x" fetchpriority="high"
-          class="absolute inset-0 h-full w-full object-cover object-center" />
-        <NuxtLink v-if="hero" :to="`/produits/${hero.slug}`"
-          class="absolute bottom-5 left-5 right-5 flex items-center justify-between gap-4 bg-[#fffaf6]/95 px-5 py-4 text-sm sm:bottom-8 sm:left-8 sm:right-8">
-          <span><span class="mb-1 block text-[9px] uppercase tracking-[.18em] text-[#887971]">Sous les
-              projecteurs</span>{{ hero.name }}</span>
-        </NuxtLink>
-      </div>
-    </section>
 
-    <div class="border-b border-[#e9ddd3] px-6 py-5">
-      <div class="mx-auto grid max-w-5xl gap-3 text-center text-[11px] text-[#776b64] sm:grid-cols-3"><span>Paiement
-          sécurisé avec Mollie</span><span>{{ SHIPPING_OFFER }}</span><span>Confirmation de commande
-          par e-mail</span></div>
-    </div>
-
-    <section class="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
-      <div class="mb-8 text-center">
-        <p class="text-[10px] uppercase tracking-[.22em] text-[#9b712d]">À chaque envie, son bijou</p>
-        <h2 class="mt-3 font-serif text-3xl sm:text-4xl">Et vous, plutôt…</h2>
-      </div>
-      <div class="grid grid-cols-2 gap-4 sm:gap-6"
-        :class="categories.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'">
-        <NuxtLink v-for="category in categories" :key="category.slug" :to="`/collections/${category.slug}`"
-          class="group">
-          <div class="aspect-[4/5] overflow-hidden rounded-t-full bg-[#f2e9e2]">
-            <NuxtImg v-if="category.image" :src="category.image" format="webp" :alt="category.name" width="640"
-              height="800" sizes="50vw lg:25vw xl:300px" densities="1x 2x" loading="lazy"
-              class="h-full w-full object-cover transition duration-500 motion-safe:group-hover:scale-105" />
+    <section class="bg-gradient-to-b from-halo to-white">
+      <div class="mx-auto grid max-w-7xl gap-8 px-5 pb-12 pt-10 sm:px-10 lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-16 lg:py-[72px]">
+        <div class="text-center lg:text-left">
+          <p class="text-sm text-champagne-ink">Bijoux fantaisie en acier inoxydable doré et argenté</p>
+          <h1 class="mt-2.5 font-serif text-[38px] font-medium leading-[1.1] tracking-[-.02em] lg:text-[60px]">L’éclat délicat de vos <span class="text-champagne-ink">envies</span></h1>
+          <p class="mx-auto mt-3.5 max-w-[38ch] text-base text-brun-2 lg:mx-0">Colliers fins, boucles lumineuses et bagues solaires, à garder pour soi ou à offrir</p>
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-5 lg:justify-start">
+            <NuxtLink to="/collections/tous-les-bijoux"
+              class="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-champagne-ink bg-white px-6 text-sm font-medium transition-colors duration-150 ease-douce hover:border-brun hover:bg-brun hover:text-white">
+              Explorer la collection <ArrowRight class="h-4 w-4" /></NuxtLink>
+            <NuxtLink to="/collections/parures" class="border-b border-current pb-0.5 text-sm text-champagne-ink">Découvrir les parures</NuxtLink>
           </div>
-          <div class="mt-4 text-center">
-            <h3 class="font-serif text-xl sm:text-2xl">{{ category.name }}</h3>
-            <p class="mt-1 text-xs text-[#776b64]">{{ category.note }}</p>
-          </div>
-        </NuxtLink>
-      </div>
-    </section>
-
-    <section class="border-y border-[#e9ddd3] bg-[#f8f2ed]">
-      <div class="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
-        <div class="mb-8 flex flex-wrap items-end justify-between gap-5">
-          <div>
-            <p class="text-[10px] uppercase tracking-[.22em] text-[#9b712d]">La sélection Maison JLA</p>
-            <h2 class="mt-3 font-serif text-3xl sm:text-4xl">À porter, à aimer.</h2>
-          </div>
-          <NuxtLink to="/collections/tous-les-bijoux" class="border-b border-[#302722] pb-1 text-xs">Voir tous les
-            bijoux </NuxtLink>
         </div>
-        <p v-if="pending" role="status" class="py-10 text-sm">Nos bijoux arrivent…</p>
-        <p v-else-if="error" role="alert" class="py-10 text-sm">La sélection est momentanément indisponible.</p>
-        <div v-else-if="selection.length" class="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-6 lg:grid-cols-4">
+        <div v-if="triptych.length" class="grid grid-cols-[1fr_1.3fr_1fr] items-end gap-2.5 lg:gap-6">
+          <NuxtLink v-for="(product, index) in triptych" :key="product.id" :to="`/produits/${product.slug}`" class="group relative block">
+            <div class="relative">
+              <div class="relative overflow-hidden rounded-t-full rounded-b-sm shadow-[0_8px_24px_rgba(59,43,40,.06)]"
+                :class="index === 1 ? 'aspect-[3/4.4]' : 'aspect-[3/4.2]'">
+                <NuxtImg :src="product.image" format="webp" :alt="product.name" width="520" height="740"
+                  :sizes="index === 1 ? '40vw lg:300px' : '30vw lg:230px'" densities="1x 2x" :fetchpriority="index === 1 ? 'high' : undefined"
+                  class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-douce motion-safe:group-hover:scale-[1.03]" />
+              </div>
+              <span aria-hidden="true" class="pointer-events-none absolute -inset-1.5 rounded-t-full rounded-b-md border border-champagne" />
+            </div>
+            <p class="mt-3.5 text-center text-xs tabular-nums text-brun-2">
+              <span class="mb-0.5 line-clamp-2 font-serif text-[13px] leading-tight text-brun sm:text-[15px] lg:text-[17px]">{{ product.name }}</span>{{ money(product.price) }}
+            </p>
+          </NuxtLink>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-b border-ligne">
+      <div class="mx-auto max-w-7xl px-5 py-12 sm:px-10 lg:py-14">
+        <p class="text-sm text-champagne-ink">Parcourir par envie</p>
+        <h2 class="mb-5 mt-1.5 font-serif text-3xl lg:text-[40px]">Nos univers</h2>
+        <div class="grid grid-cols-2 gap-2.5 lg:gap-3" :class="categories.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'">
+          <NuxtLink v-for="category in categories" :key="category.slug" :to="`/collections/${category.slug}`"
+            class="flex min-w-0 items-center gap-3 rounded-[14px] border border-ligne bg-halo p-2 transition-colors duration-150 ease-douce hover:border-champagne lg:py-2.5 lg:pl-2.5 lg:pr-3.5">
+            <span class="h-[52px] w-[52px] shrink-0 overflow-hidden rounded-[10px] bg-white lg:h-[60px] lg:w-[60px]">
+              <NuxtImg v-if="category.image" :src="category.image" format="webp" alt="" width="120" height="120" densities="1x 2x" loading="lazy" class="h-full w-full object-cover" />
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate font-serif text-[17px] leading-tight">{{ category.name }}</span>
+              <span class="hidden truncate text-xs text-sourdine lg:block">{{ category.note }}</span>
+            </span>
+            <ArrowRight class="hidden h-4 w-4 shrink-0 text-champagne-ink lg:block" />
+          </NuxtLink>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-gradient-to-b from-white to-halo">
+      <div class="mx-auto max-w-7xl px-5 py-14 sm:px-10 md:py-[88px]">
+        <div class="mb-7 text-center">
+          <p class="text-sm text-champagne-ink">La sélection Maison JLA</p>
+          <h2 class="mt-1.5 font-serif text-[34px] leading-tight md:text-5xl">À porter, à aimer</h2>
+        </div>
+        <p v-if="pending" role="status" class="py-10 text-center text-sm">Nos bijoux arrivent…</p>
+        <p v-else-if="error" role="alert" class="py-10 text-center text-sm">La sélection est momentanément indisponible.</p>
+        <div v-else-if="selection.length" class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
           <ProductCard v-for="product in selection" :key="product.id" :product="product" />
         </div>
-        <p v-else class="py-10 text-sm">La prochaine sélection se prépare. Retrouvez toutes les pièces dans la boutique.
-        </p>
+        <p v-else class="py-10 text-center text-sm">La prochaine sélection se prépare. Retrouvez toutes les pièces dans la boutique.</p>
+        <div class="mt-8 text-center">
+          <NuxtLink to="/collections/tous-les-bijoux" class="border-b border-current pb-0.5 text-sm text-champagne-ink">Voir tous les bijoux</NuxtLink>
+        </div>
+        <div class="mt-8 grid rounded-[14px] border border-ligne bg-white md:grid-cols-3">
+          <div v-for="(item, index) in promises" :key="item.title" class="flex items-start gap-3 px-5 py-[18px]"
+            :class="index ? 'border-t border-ligne md:border-l md:border-t-0' : ''">
+            <component :is="item.icon" class="mt-0.5 h-[18px] w-[18px] shrink-0 text-champagne-ink" :stroke-width="1.5" />
+            <p><span class="block font-serif text-[17px] leading-snug">{{ item.title }}</span><span class="text-[13px] text-brun-2">{{ item.text }}</span></p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="mx-auto grid max-w-7xl gap-10 px-6 py-16 sm:px-8 sm:py-24 md:grid-cols-2 md:items-center md:gap-20">
-      <div class="flex min-h-72 flex-col items-center justify-center bg-[#f2e2de] p-10 text-center"><span
-          class="text-xs uppercase tracking-[.3em] text-[#916b56]">L’esprit Maison JLA</span>
-        <p class="mt-6 font-serif text-4xl leading-tight sm:text-5xl">Le plaisir<br>des jolies <span
-            class="italic">choses.</span></p><span aria-hidden="true" class="mt-8 text-3xl text-[#916b56]">✧</span>
-      </div>
-      <div>
-        <p class="text-[10px] uppercase tracking-[.22em] text-[#9b712d]">Des bijoux, des envies, vous.</p>
-        <h2 class="mt-4 font-serif text-3xl leading-tight sm:text-4xl">Votre quotidien mérite<br>sa touche de lumière.
-        </h2>
-        <p class="mt-6 max-w-md text-sm leading-7 text-[#776b64]">Un collier délicat, une bague qui attire le regard,
-          des boucles qui donnent le sourire. Maison JLA vous invite à trouver ces petits détails qui vous ressemblent.
-        </p>
-        <NuxtLink to="/la-maison" class="mt-7 inline-block border-b border-[#302722] pb-2 text-xs">Découvrir la maison
-        </NuxtLink>
+    <section aria-labelledby="reviews-title">
+      <div class="mx-auto max-w-7xl px-5 py-14 sm:px-10 md:py-[88px]">
+        <div class="mb-7 flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p class="flex items-center gap-2 text-sm text-champagne-ink">
+              <span class="flex text-champagne" aria-hidden="true"><Star v-for="n in 5" :key="n" class="h-4 w-4 fill-current" :stroke-width="0" /></span>
+              5/5 sur Google
+            </p>
+            <h2 id="reviews-title" class="mt-1.5 font-serif text-[34px] leading-tight md:text-5xl">Vos avis</h2>
+          </div>
+          <a v-if="googleReviewUrl" :href="googleReviewUrl" target="_blank" rel="noopener noreferrer"
+            class="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-champagne-ink bg-white px-6 text-sm font-medium transition-colors duration-150 ease-douce hover:border-brun hover:bg-brun hover:text-white">
+            Laisser un avis <ArrowRight class="h-4 w-4" /></a>
+        </div>
+        <!-- Défilement horizontal natif : un avis par carte, accroché au bord. -->
+        <ul class="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:-mx-10 sm:px-10 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0">
+          <li v-for="review in reviews" :key="review.author"
+            class="flex w-[80%] shrink-0 snap-start flex-col rounded-[20px] border border-ligne bg-white p-5 sm:w-[45%] lg:w-auto">
+            <span class="flex text-champagne" role="img" aria-label="5 étoiles sur 5"><Star v-for="n in 5" :key="n" class="h-3.5 w-3.5 fill-current" :stroke-width="0" /></span>
+            <blockquote class="mt-3 flex-1 text-[15px] leading-relaxed text-brun">{{ review.text }}</blockquote>
+            <p class="mt-4 text-[13px] text-sourdine"><span class="font-medium text-brun">{{ review.author }}</span> · {{ review.month }}</p>
+          </li>
+        </ul>
       </div>
     </section>
   </div>

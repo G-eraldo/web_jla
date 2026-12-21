@@ -42,18 +42,18 @@ async function confirmWithdrawal() {
 </script>
 
 <template>
-  <section class="bg-[#fffaf6] px-6 py-16 sm:px-8 sm:py-24">
+  <section class="bg-white px-6 py-16 sm:px-8 sm:py-24">
     <div class="mx-auto max-w-3xl">
-      <p class="text-xs uppercase tracking-[.2em] text-[#9b712d]">Droit de rétractation</p>
-      <h1 class="mt-4 font-serif text-5xl text-[#302722] sm:text-6xl">Exercer mon droit de rétractation</h1>
-      <p class="mt-6 max-w-2xl text-sm leading-7 text-[#776b64]">Ce formulaire permet de notifier en ligne votre
+      <p class="text-xs text-champagne-ink">Droit de rétractation</p>
+      <h1 class="mt-4 font-serif text-5xl text-brun sm:text-6xl">Exercer mon droit de rétractation</h1>
+      <p class="mt-6 max-w-2xl text-sm leading-7 text-sourdine">Ce formulaire permet de notifier en ligne votre
         rétractation. Après vérification de la commande, un accusé de réception reprenant le contenu, la date et l’heure
         de votre demande est adressé à l’e-mail utilisé lors de la commande. Si l’accusé est en attente, conservez cette
         page jusqu’à sa réception.</p>
 
-      <div v-if="receipt" class="mt-10 border border-[#bfa36d] bg-white p-6 text-sm leading-7 text-[#514640] sm:p-8"
+      <div v-if="receipt" class="mt-10 border border-champagne bg-white p-6 text-sm leading-7 text-brun-2 sm:p-8"
         role="status">
-        <h2 class="font-serif text-3xl text-[#302722]">Rétractation enregistrée</h2>
+        <h2 class="font-serif text-3xl text-brun">Rétractation enregistrée</h2>
         <p class="mt-4">Votre déclaration a été enregistrée le <strong>{{ receipt.sentAt }}</strong>. <template
             v-if="receipt.receiptPending">L’accusé de réception est en attente : conservez cette page et écrivez à
             contact@maisonjla.fr si vous ne recevez rien.</template><template v-else>Un accusé de réception a été
@@ -69,33 +69,33 @@ async function confirmWithdrawal() {
       <form v-else-if="!review" class="mt-10 space-y-6" @submit.prevent="prepareConfirmation">
         <div class="grid gap-4 sm:grid-cols-2">
           <label class="text-sm">Prénom<input v-model.trim="form.firstName" required autocomplete="given-name"
-              class="mt-2 w-full border border-[#d9d0c8] bg-white p-4"></label>
+              class="mt-2 w-full border border-ligne bg-white p-4 rounded-[10px]"></label>
           <label class="text-sm">Nom<input v-model.trim="form.lastName" required autocomplete="family-name"
-              class="mt-2 w-full border border-[#d9d0c8] bg-white p-4"></label>
+              class="mt-2 w-full border border-ligne bg-white p-4 rounded-[10px]"></label>
           <label class="text-sm sm:col-span-2">E-mail utilisé lors de la commande<input v-model.trim="form.email"
               required type="email" autocomplete="email"
-              class="mt-2 w-full border border-[#d9d0c8] bg-white p-4"></label>
+              class="mt-2 w-full border border-ligne bg-white p-4 rounded-[10px]"></label>
           <label class="text-sm sm:col-span-2">Numéro de commande<input v-model.trim="form.orderReference" required
-              placeholder="JLA-…" class="mt-2 w-full border border-[#d9d0c8] bg-white p-4"></label>
+              placeholder="JLA-…" class="mt-2 w-full border border-ligne bg-white p-4 rounded-[10px]"></label>
           <label class="text-sm sm:col-span-2">Produit ou produits concernés<textarea v-model.trim="form.products"
-              required rows="4" class="mt-2 w-full border border-[#d9d0c8] bg-white p-4"></textarea></label>
+              required rows="4" class="mt-2 w-full border border-ligne bg-white p-4 rounded-[10px]"></textarea></label>
           <label class="text-sm">Date de commande<input v-model="form.orderedAt" required type="date"
-              class="mt-2 w-full border border-[#d9d0c8] bg-white p-4"></label>
+              class="mt-2 w-full border border-ligne bg-white p-4 rounded-[10px]"></label>
           <label class="text-sm">Date de réception, si livré<input v-model="form.receivedAt" type="date"
-              class="mt-2 w-full border border-[#d9d0c8] bg-white p-4"></label>
+              class="mt-2 w-full border border-ligne bg-white p-4 rounded-[10px]"></label>
           <label class="hidden" aria-hidden="true">Site internet<input v-model="form.website" tabindex="-1"
               autocomplete="off"></label>
         </div>
-        <p class="text-xs leading-6 text-[#776b64]">Les informations demandées sont nécessaires pour identifier votre
+        <p class="text-xs leading-6 text-sourdine">Les informations demandées sont nécessaires pour identifier votre
           contrat
           et traiter la rétractation. Consultez notre <NuxtLink class="underline underline-offset-4"
             to="/politique-confidentialite">politique de confidentialité</NuxtLink>.</p>
-        <button class="bg-[#302722] px-7 py-4 text-sm text-white">Vérifier ma déclaration</button>
+        <button class="bg-brun px-7 py-4 text-sm text-white rounded-full">Vérifier ma déclaration</button>
       </form>
 
-      <div v-else class="mt-10 text-sm leading-7 text-[#514640]">
-        <h2 class="font-serif text-3xl text-[#302722]">Confirmez votre déclaration</h2>
-        <dl class="mt-6 grid gap-4 border-y border-[#d9d0c8] py-6 sm:grid-cols-[12rem_1fr]">
+      <div v-else class="mt-10 text-sm leading-7 text-brun-2">
+        <h2 class="font-serif text-3xl text-brun">Confirmez votre déclaration</h2>
+        <dl class="mt-6 grid gap-4 border-y border-ligne py-6 sm:grid-cols-[12rem_1fr]">
           <dt class="font-medium">Nom</dt>
           <dd>{{ form.firstName }} {{ form.lastName }}</dd>
           <dt class="font-medium">E-mail</dt>
@@ -114,10 +114,10 @@ async function confirmWithdrawal() {
           identifié ci-dessus.</p>
         <p v-if="errorMessage" class="mt-4 text-red-600" role="alert">{{ errorMessage }}</p>
         <div class="mt-7 flex flex-wrap gap-3">
-          <button type="button" class="bg-[#302722] px-7 py-4 text-sm text-white disabled:opacity-60"
+          <button type="button" class="bg-brun px-7 py-4 text-sm text-white disabled:opacity-60 rounded-full"
             :disabled="loading" @click="confirmWithdrawal">{{ loading ? 'Envoi…' : 'Confirmer la rétractation'
             }}</button>
-          <button type="button" class="border border-[#302722] px-7 py-4 text-sm" :disabled="loading"
+          <button type="button" class="border border-brun px-7 py-4 text-sm rounded-full" :disabled="loading"
             @click="review = false">Modifier</button>
         </div>
       </div>

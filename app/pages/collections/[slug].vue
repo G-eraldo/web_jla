@@ -117,10 +117,10 @@ useSchemaOrg([
 <template>
   <div>
     <template v-if="theme">
-      <nav aria-label="Fil d’Ariane" class="mx-auto flex max-w-7xl gap-2 px-5 py-3 text-xs text-[#78695f] sm:px-8">
+      <nav aria-label="Fil d’Ariane" class="mx-auto flex max-w-7xl gap-2 px-5 py-3 text-xs text-sourdine sm:px-8">
         <NuxtLink to="/">Accueil</NuxtLink><span aria-hidden="true">›</span> Collections <span aria-hidden="true">›</span><span aria-current="page">{{ title }}</span>
       </nav>
-      <section class="relative isolate flex items-center justify-end overflow-hidden bg-[#514137] text-white"
+      <section class="relative isolate flex items-center justify-end overflow-hidden bg-brun-2 text-white"
         :class="winter ? 'winter-banner' : 'min-h-56 px-6 py-12 sm:min-h-80 sm:px-[12%]'">
         <NuxtImg v-if="banner" :src="banner" format="webp" width="1200" alt="" fetchpriority="high"
           class="absolute inset-0 -z-20 h-full w-full object-cover" />
@@ -136,40 +136,40 @@ useSchemaOrg([
       </section>
       <p v-if="theme.description" class="mx-auto max-w-2xl px-5 pt-6 text-center text-sm leading-7">{{ theme.description }}</p>
     </template>
-    <section v-else class="border-b border-[#e8ded5] bg-[#f6eee9] px-5 py-12 text-center sm:px-8 sm:py-16">
-      <p class="text-[10px] uppercase tracking-[0.25em] text-[#947756]">La collection Maison JLA</p>
-      <h1 class="mt-4 font-serif text-4xl text-[#382b25] sm:text-6xl">{{ title }}</h1>
-      <p class="mx-auto mt-5 max-w-lg text-sm leading-7 text-[#78695f]">{{ seo.intro }}</p>
+    <section v-else class="bg-gradient-to-b from-halo to-white px-5 py-12 text-center sm:px-8 sm:py-16">
+      <p class="text-sm text-champagne-ink">La collection Maison JLA</p>
+      <h1 class="mt-4 font-serif text-4xl text-brun sm:text-6xl">{{ title }}</h1>
+      <p class="mx-auto mt-5 max-w-lg text-sm leading-7 text-sourdine">{{ seo.intro }}</p>
     </section>
     <section class="mx-auto max-w-7xl px-5 pb-16 pt-7 sm:px-8 sm:pb-24">
-      <nav v-if="!theme" aria-label="Catégories de bijoux" class="flex flex-wrap justify-center gap-2 border-b border-[#e8ded5] pb-7">
-        <NuxtLink v-for="(label, slug) in labels" :key="slug" :to="`/collections/${slug}`" :aria-current="route.params.slug === slug ? 'page' : undefined" class="rounded-full border px-4 py-2.5 text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#947756]" :class="route.params.slug === slug ? 'border-[#382b25] bg-[#382b25] text-white' : 'border-[#e8ded5] text-[#78695f] hover:border-[#947756] hover:text-[#382b25]'">{{ label }}</NuxtLink>
+      <nav v-if="!theme" aria-label="Catégories de bijoux" class="flex flex-wrap justify-center gap-2 border-b border-ligne pb-7">
+        <NuxtLink v-for="(label, slug) in labels" :key="slug" :to="`/collections/${slug}`" :aria-current="route.params.slug === slug ? 'page' : undefined" class="rounded-full border px-4 py-2.5 text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-ink" :class="route.params.slug === slug ? 'border-champagne bg-halo font-medium text-champagne-ink' : 'border-ligne text-sourdine hover:border-champagne-ink hover:text-brun'">{{ label }}</NuxtLink>
       </nav>
       <div class="grid gap-4 py-7 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto] lg:items-center">
         <div class="relative">
           <label for="catalogue-search" class="sr-only">Rechercher un bijou</label>
-          <svg aria-hidden="true" class="pointer-events-none absolute left-4 top-3.5 h-5 w-5 text-[#947756]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
-          <input id="catalogue-search" v-model="search" type="search" placeholder="Rechercher un bijou…" class="min-h-12 w-full rounded-none border border-[#e8ded5] bg-white py-3 pl-12 pr-4 text-sm text-[#382b25] outline-none focus:border-[#947756]">
+          <svg aria-hidden="true" class="pointer-events-none absolute left-4 top-3.5 h-5 w-5 text-champagne-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
+          <input id="catalogue-search" v-model="search" type="search" placeholder="Rechercher un bijou…" class="min-h-12 w-full border border-ligne bg-white py-3 pl-12 pr-4 text-sm text-brun outline-none focus:border-champagne-ink rounded-[10px]">
         </div>
-        <label class="flex min-h-12 cursor-pointer items-center gap-3 text-xs text-[#78695f] lg:px-4"><input v-model="availableOnly" type="checkbox" class="h-4 w-4 accent-[#382b25]"> En stock uniquement</label>
+        <label class="flex min-h-12 cursor-pointer items-center gap-3 text-xs text-sourdine lg:px-4"><input v-model="availableOnly" type="checkbox" class="h-4 w-4 accent-brun"> En stock uniquement</label>
         <div class="flex items-center gap-3 sm:col-span-2 lg:col-span-1">
-          <label for="catalogue-sort" class="shrink-0 text-xs text-[#78695f]">Trier par</label>
-          <select id="catalogue-sort" v-model="sort" class="min-h-12 w-full border border-[#e8ded5] bg-white px-3 py-3 text-xs text-[#382b25] outline-none focus:border-[#947756] lg:w-auto"><option value="selection">Notre sélection</option><option value="price-asc">Prix croissant</option><option value="price-desc">Prix décroissant</option><option value="name">Nom : A à Z</option></select>
+          <label for="catalogue-sort" class="shrink-0 text-xs text-sourdine">Trier par</label>
+          <select id="catalogue-sort" v-model="sort" class="min-h-12 w-full border border-ligne bg-white px-3 py-3 text-xs text-brun outline-none focus:border-champagne-ink lg:w-auto rounded-[10px]"><option value="selection">Notre sélection</option><option value="price-asc">Prix croissant</option><option value="price-desc">Prix décroissant</option><option value="name">Nom : A à Z</option></select>
         </div>
       </div>
       <div id="catalogue-results" class="scroll-mt-28">
-        <p class="mb-5 text-xs text-[#78695f]" role="status" aria-live="polite">{{ pending ? 'Les bijoux arrivent…' : `${filteredProducts.length} bijou${filteredProducts.length > 1 ? 'x' : ''}` }}</p>
-        <div v-if="pending" class="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-6 md:grid-cols-3 lg:grid-cols-4" aria-busy="true" aria-label="Chargement des bijoux"><div v-for="item in 8" :key="item" class="aspect-[4/5] animate-pulse bg-[#f0e8e0]" /></div>
-        <div v-else-if="error" role="alert" class="bg-[#f6eee9] px-6 py-12 text-center"><h2 class="font-serif text-2xl">La collection se fait attendre</h2><p class="mt-3 text-sm text-[#78695f]">Nous n’avons pas pu charger les bijoux. Réessayez dans un instant.</p><button type="button" class="mt-6 border-b border-[#382b25] pb-1 text-sm" @click="refresh()">Réessayer</button></div>
+        <p class="mb-5 text-xs text-sourdine" role="status" aria-live="polite">{{ pending ? 'Les bijoux arrivent…' : `${filteredProducts.length} bijou${filteredProducts.length > 1 ? 'x' : ''}` }}</p>
+        <div v-if="pending" class="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-6 md:grid-cols-3 lg:grid-cols-4" aria-busy="true" aria-label="Chargement des bijoux"><div v-for="item in 8" :key="item" class="aspect-square animate-pulse bg-soie rounded-[20px]" /></div>
+        <div v-else-if="error" role="alert" class="bg-soie px-6 py-12 text-center rounded-[20px]"><h2 class="font-serif text-2xl">La collection se fait attendre</h2><p class="mt-3 text-sm text-sourdine">Nous n’avons pas pu charger les bijoux. Réessayez dans un instant.</p><button type="button" class="mt-6 border-b border-brun pb-1 text-sm" @click="refresh()">Réessayer</button></div>
         <div v-else-if="visibleProducts.length" class="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4"><ProductCard v-for="product in visibleProducts" :key="product.id" :product="product" /></div>
-        <div v-else class="bg-[#f6eee9] px-6 py-14 text-center"><h2 class="font-serif text-2xl">{{ search || availableOnly ? 'Aucun bijou pour cette recherche' : 'Aucun bijou pour le moment' }}</h2><p class="mt-3 text-sm leading-6 text-[#78695f]">Essayez un autre nom ou découvrez le reste de notre collection.</p><button v-if="search || availableOnly" type="button" class="mt-6 bg-[#382b25] px-6 py-3 text-xs text-white" @click="resetFilters">Effacer les filtres</button><NuxtLink v-else to="/collections/tous-les-bijoux" class="mt-6 inline-block bg-[#382b25] px-6 py-3 text-xs text-white">Voir tous les bijoux</NuxtLink></div>
+        <div v-else class="bg-soie px-6 py-14 text-center rounded-[20px]"><h2 class="font-serif text-2xl">{{ search || availableOnly ? 'Aucun bijou pour cette recherche' : 'Aucun bijou pour le moment' }}</h2><p class="mt-3 text-sm leading-6 text-sourdine">Essayez un autre nom ou découvrez le reste de notre collection.</p><button v-if="search || availableOnly" type="button" class="mt-6 bg-brun px-6 py-3 text-xs text-white rounded-full" @click="resetFilters">Effacer les filtres</button><NuxtLink v-else to="/collections/tous-les-bijoux" class="mt-6 inline-block bg-brun px-6 py-3 text-xs text-white rounded-full">Voir tous les bijoux</NuxtLink></div>
       </div>
-      <nav v-if="pageCount > 1" aria-label="Pagination des bijoux" class="mt-12 flex items-center justify-center gap-3 border-t border-[#e8ded5] pt-8">
-        <NuxtLink v-if="page > 1" :to="pageLocation(page - 1)" rel="prev" class="inline-flex min-h-11 items-center border border-[#e8ded5] px-4 text-xs transition-colors hover:border-[#947756]">Précédent</NuxtLink>
-        <span v-else aria-disabled="true" class="inline-flex min-h-11 items-center border border-[#e8ded5] px-4 text-xs opacity-35">Précédent</span>
-        <span class="px-2 text-xs text-[#78695f]" aria-current="page">{{ page }} / {{ pageCount }}</span>
-        <NuxtLink v-if="page < pageCount" :to="pageLocation(page + 1)" rel="next" class="inline-flex min-h-11 items-center border border-[#e8ded5] px-4 text-xs transition-colors hover:border-[#947756]">Suivant</NuxtLink>
-        <span v-else aria-disabled="true" class="inline-flex min-h-11 items-center border border-[#e8ded5] px-4 text-xs opacity-35">Suivant</span>
+      <nav v-if="pageCount > 1" aria-label="Pagination des bijoux" class="mt-12 flex items-center justify-center gap-3 border-t border-ligne pt-8">
+        <NuxtLink v-if="page > 1" :to="pageLocation(page - 1)" rel="prev" class="inline-flex min-h-11 items-center border border-ligne px-4 text-xs transition-colors hover:border-champagne-ink rounded-full">Précédent</NuxtLink>
+        <span v-else aria-disabled="true" class="inline-flex min-h-11 items-center border border-ligne px-4 text-xs opacity-35 rounded-full">Précédent</span>
+        <span class="px-2 text-xs text-sourdine" aria-current="page">{{ page }} / {{ pageCount }}</span>
+        <NuxtLink v-if="page < pageCount" :to="pageLocation(page + 1)" rel="next" class="inline-flex min-h-11 items-center border border-ligne px-4 text-xs transition-colors hover:border-champagne-ink rounded-full">Suivant</NuxtLink>
+        <span v-else aria-disabled="true" class="inline-flex min-h-11 items-center border border-ligne px-4 text-xs opacity-35 rounded-full">Suivant</span>
       </nav>
     </section>
   </div>

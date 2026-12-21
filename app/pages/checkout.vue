@@ -83,7 +83,7 @@ onBeforeUnmount(() => clearTimeout(relaySearchTimer))
       <div class="space-y-10">
         <div>
           <h2 class="font-serif text-2xl sm:text-3xl">Vos coordonnées</h2>
-          <p class="mt-3 text-sm leading-6 text-[#776b64]">Livraison limitée à la France métropolitaine. Paiement par
+          <p class="mt-3 text-sm leading-6 text-sourdine">Livraison limitée à la France métropolitaine. Paiement par
             carte bancaire via Mollie ; d’autres moyens peuvent être proposés par Mollie selon votre banque.</p>
           <div class="mt-6 grid gap-4 sm:grid-cols-2">
             <label class="text-sm">Prénom<input v-model="form.firstName" required autocomplete="given-name"
@@ -107,30 +107,30 @@ onBeforeUnmount(() => clearTimeout(relaySearchTimer))
         <fieldset>
           <legend class="font-serif text-2xl sm:text-3xl">Livraison</legend>
           <div class="mt-6 grid gap-3 sm:grid-cols-2"><label class="flex cursor-pointer gap-3 border p-4"
-              :class="delivery.method === 'home' ? 'border-[#9b712d] bg-[#fdf7f2]' : 'border-[#e9ddd3]'"><input
+              :class="delivery.method === 'home' ? 'border-champagne-ink bg-white' : 'border-ligne'"><input
                 v-model="delivery.method" value="home" type="radio" name="delivery-method"><span><strong
-                  class="block font-medium">À domicile · {{ shippingLabel('home') }}</strong><span class="mt-1 block text-sm text-[#776b64]">À l’adresse indiquée, en France
+                  class="block font-medium">À domicile · {{ shippingLabel('home') }}</strong><span class="mt-1 block text-sm text-sourdine">À l’adresse indiquée, en France
                   métropolitaine.</span></span></label><label class="flex cursor-pointer gap-3 border p-4"
-              :class="delivery.method === 'pickup' ? 'border-[#9b712d] bg-[#fdf7f2]' : 'border-[#e9ddd3]'"><input
+              :class="delivery.method === 'pickup' ? 'border-champagne-ink bg-white' : 'border-ligne'"><input
                 v-model="delivery.method" value="pickup" type="radio" name="delivery-method"><span><strong
-                  class="block font-medium">Mondial Relay · {{ shippingLabel('pickup') }}</strong><span class="mt-1 block text-sm text-[#776b64]">Choisissez un
+                  class="block font-medium">Mondial Relay · {{ shippingLabel('pickup') }}</strong><span class="mt-1 block text-sm text-sourdine">Choisissez un
                   point relais disponible.</span></span></label>
           </div>
-          <p aria-live="polite" class="mt-3 text-sm text-[#776b64]">
+          <p aria-live="polite" class="mt-3 text-sm text-sourdine">
             {{ shippingMessage(cart.total) }}
           </p>
           <div v-if="delivery.method === 'pickup'" class="mt-4">
-            <p v-if="!/^\d{5}$/.test(form.postalCode)" class="text-sm text-[#776b64]">Renseignez d’abord votre code
+            <p v-if="!/^\d{5}$/.test(form.postalCode)" class="text-sm text-sourdine">Renseignez d’abord votre code
               postal pour voir les points relais disponibles.</p>
-            <p v-else-if="relayLoading" class="text-sm text-[#776b64]">Recherche des points relais…</p>
+            <p v-else-if="relayLoading" class="text-sm text-sourdine">Recherche des points relais…</p>
             <p v-else-if="relayError" class="text-sm text-red-600">{{ relayError }}</p>
             <div v-else class="grid gap-3">
               <label v-for="point in relayPoints" :key="point.id"
                 class="flex cursor-pointer items-start gap-3 border p-4"
-                :class="selectedRelayId === point.id ? 'border-[#9b712d] bg-[#fdf7f2]' : 'border-[#e9ddd3]'">
+                :class="selectedRelayId === point.id ? 'border-champagne-ink bg-white' : 'border-ligne'">
                 <input v-model="selectedRelayId" :value="point.id" type="radio" name="relay-point" class="mt-1"
                   @change="selectRelay(point)">
-                <span><strong class="block">{{ point.name }}</strong><span class="mt-1 block text-sm text-[#776b64]">{{
+                <span><strong class="block">{{ point.name }}</strong><span class="mt-1 block text-sm text-sourdine">{{
                   point.address.join(', ') }}<template v-if="point.address.length">, </template>{{
                       point.postalCode }} {{ point.city }}<template v-if="point.distance"> · à {{
                       Math.round(point.distance / 1000 * 10) / 10 }} km</template></span></span>
@@ -139,7 +139,7 @@ onBeforeUnmount(() => clearTimeout(relaySearchTimer))
           </div>
         </fieldset>
       </div>
-      <aside class="h-fit bg-[#f5eee6] p-5 sm:p-8">
+      <aside class="h-fit bg-soie p-5 sm:p-8 rounded-[20px]">
         <h2 class="font-serif text-2xl sm:text-3xl">Votre écrin</h2>
         <div class="my-6 border-y py-5">
           <div v-for="item in cart.items" :key="item.id" class="mb-3 flex justify-between gap-3 text-sm"><span>{{
@@ -157,10 +157,10 @@ onBeforeUnmount(() => clearTimeout(relaySearchTimer))
         <div class="mt-5 flex justify-between font-serif text-xl sm:text-2xl"><span>Total</span><span>{{
           money(totalAmount)
             }}</span></div>
-        <p class="mt-3 text-sm text-[#776b64]">Paiement par carte bancaire, via la page sécurisée Mollie. Après
+        <p class="mt-3 text-sm text-sourdine">Paiement par carte bancaire, via la page sécurisée Mollie. Après
           validation,
           l’e-mail de confirmation comprendra votre récapitulatif, votre facture et les CGV applicables.</p>
-        <p class="mt-3 text-xs leading-5 text-[#776b64]">Livraison prévue sous 3 à 6 jours ouvrés à compter de la
+        <p class="mt-3 text-xs leading-5 text-sourdine">Livraison prévue sous 3 à 6 jours ouvrés à compter de la
           confirmation
           du paiement.</p>
         <label class="mt-5 flex gap-3 text-sm leading-5"><input v-model="acceptedTerms" required type="checkbox"
@@ -170,14 +170,14 @@ onBeforeUnmount(() => clearTimeout(relaySearchTimer))
             lu la <NuxtLink class="font-medium underline underline-offset-4" to="/politique-confidentialite"
               target="_blank">
               politique de confidentialité</NuxtLink>.</span></label>
-        <p class="mt-3 text-xs leading-5 text-[#776b64]">Les champs de ce formulaire sont nécessaires pour exécuter la
+        <p class="mt-3 text-xs leading-5 text-sourdine">Les champs de ce formulaire sont nécessaires pour exécuter la
           commande, le paiement et la livraison. Maison JLA est responsable du traitement ; Mollie, Resend, Sendcloud et
           le
           transporteur reçoivent seulement les données utiles à leur mission. Vos droits s’exercent à
           contact@maisonjla.fr.
           Les détails, durées de conservation et transferts éventuels figurent dans la politique de confidentialité.</p>
         <p v-if="errorMessage" class="mt-5 text-sm text-red-600">{{ errorMessage }}</p><button
-          class="mt-6 w-full bg-[#302722] py-4 text-xs uppercase tracking-widest text-white disabled:cursor-not-allowed disabled:opacity-60"
+          class="mt-6 w-full bg-brun py-4 text-xs text-white disabled:cursor-not-allowed disabled:opacity-60 rounded-full"
           :disabled="loading">{{ loading ? 'Redirection…' : 'Payer — commande avec obligation de paiement' }}</button>
       </aside>
     </form>
